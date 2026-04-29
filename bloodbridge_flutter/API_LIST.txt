@@ -1,0 +1,316 @@
+BloodBridge API Reference
+
+Base URL examples:
+- Android emulator: http://10.0.2.2/blood_bank/apis
+- Web/Desktop local XAMPP: http://localhost/blood_bank/apis
+- Physical phone: http://YOUR_PC_IP/blood_bank/apis
+
+Legend:
+- [LIVE] = already created in /apis
+- [CAN CREATE] = not yet present as JSON API, but the PHP pages already show the backend logic and this endpoint can be added for Flutter use
+
+1) LIVE APIs
+
+1.1 GET /apis/index.php
+Purpose: API index / health check.
+Example response:
+- project
+- message
+- endpoints list
+
+1.2 POST /apis/register.php
+Purpose: Register user / donor / hospital / patient.
+Request body:
+- name
+- email
+- password
+- role
+- blood_group (optional)
+- phone (optional)
+- city (optional)
+Notes:
+- Creates row in users table
+- If role is Donor and donors table exists, it also inserts into donors table
+
+1.3 POST /apis/login.php
+Purpose: Login with email and password.
+Request body:
+- email
+- password
+Response includes:
+- success
+- message
+- data: id, name, email, role, blood_group, phone, city, token
+
+1.4 GET /apis/search_donors.php
+Purpose: Search donors by blood group and city.
+Query params:
+- blood_group (optional)
+- city (optional)
+- limit (optional, 1 to 200)
+Example:
+- /apis/search_donors.php?blood_group=O%2B&city=Lahore
+Response includes:
+- success
+- message
+- count
+- data array of donors
+
+1.5 POST /apis/patient_request_blood.php
+Purpose: Create blood request.
+Request body:
+- patient_id (optional)
+- patient_name
+- blood_group
+- units_required
+- reason
+- urgency (Normal, Urgent, Critical)
+- city (optional)
+- hospital_id (optional)
+Response includes:
+- success
+- message
+- data: request_id, patient_name, blood_group, status
+
+2) CAN CREATE APIs FOR FLUTTER IMPLEMENTATION
+
+2.1 GET /apis/profile.php
+Purpose: Get logged-in user profile.
+Suggested request:
+- user_id or token
+Useful for:
+- profile screen
+- dashboard header
+
+2.2 POST /apis/update_profile.php
+Purpose: Update user profile fields.
+Suggested request:
+- user_id
+- name
+- phone
+- city
+- blood_group
+- address
+Useful for:
+- edit profile screen
+
+2.3 POST /apis/change_password.php
+Purpose: Change user password.
+Suggested request:
+- user_id
+- current_password
+- new_password
+
+2.4 GET /apis/donor_dashboard.php
+Purpose: Return donor dashboard summary.
+Suggested response:
+- total donations
+- eligible status
+- last donation date
+- upcoming camps
+- active requests
+
+2.5 GET /apis/donation_history.php
+Purpose: Return donation history for a donor.
+Suggested request:
+- donor_id
+Suggested response:
+- donation_date
+- blood_group
+- units
+- hospital/location
+- remarks
+
+2.6 GET /apis/upcoming_camps.php
+Purpose: List upcoming blood donation camps.
+Suggested response:
+- camp_id
+- camp_name
+- organizer
+- camp_date
+- location
+- description
+
+2.7 POST /apis/organize_camp.php
+Purpose: Create or schedule a camp.
+Suggested request:
+- camp_name
+- organizer
+- camp_date
+- location
+- description
+- contact_person
+- phone
+
+2.8 GET /apis/search_requests.php
+Purpose: Search blood requests for donors/hospitals/admin.
+Suggested filters:
+- status
+- blood_group
+- city
+- urgency
+
+2.9 GET /apis/view_request.php
+Purpose: Get one blood request by id.
+Suggested request:
+- request_id
+
+2.10 POST /apis/update_request.php
+Purpose: Update request status/details.
+Suggested request:
+- request_id
+- status
+- donor_id
+- admin_notes
+
+2.11 POST /apis/accept_request.php
+Purpose: Donor accepts a request.
+Suggested request:
+- request_id
+- donor_id
+
+2.12 GET /apis/manage_requests.php
+Purpose: Admin can list all requests.
+Suggested response:
+- request id
+- hospital name
+- blood group
+- units
+- status
+- created date
+
+2.13 GET /apis/manage_hospitals.php
+Purpose: List hospitals for admin/hospital selection.
+Suggested response:
+- hospital id
+- name
+- email
+- phone
+- city
+- address
+
+2.14 POST /apis/add_hospital.php
+Purpose: Register a new hospital.
+Suggested request:
+- name
+- email
+- password
+- phone
+- address
+- city
+
+2.15 GET /apis/view_donors.php
+Purpose: List all donors for admin/hospital screens.
+Suggested filters:
+- blood_group
+- city
+- status
+
+2.16 POST /apis/add_donor.php
+Purpose: Add donor manually from admin panel.
+Suggested request:
+- name
+- email
+- phone
+- dob
+- gender
+- blood_group
+- city
+- address
+
+2.17 POST /apis/edit_donor.php
+Purpose: Update donor data.
+Suggested request:
+- donor_id
+- name
+- email
+- phone
+- blood_group
+- city
+- address
+- status
+
+2.18 POST /apis/delete_donor.php
+Purpose: Delete donor record.
+Suggested request:
+- donor_id
+
+2.19 POST /apis/delete_hospital.php
+Purpose: Delete hospital record.
+Suggested request:
+- hospital_id
+
+2.20 GET /apis/inventory.php
+Purpose: Return blood stock summary.
+Suggested response:
+- blood group stock counts
+- total units
+- low stock alerts
+
+2.21 POST /apis/update_inventory.php
+Purpose: Add or deduct blood stock.
+Suggested request:
+- blood_group
+- units
+- action (add/deduct)
+- remarks
+
+2.22 GET /apis/inventory_reports.php
+Purpose: Inventory reporting for admin.
+Suggested response:
+- group-wise stock
+- donation totals
+- issued totals
+
+2.23 GET /apis/donation_reports.php
+Purpose: Donation analytics and totals.
+Suggested response:
+- total donors
+- eligible donors
+- group breakdown
+
+2.24 POST /apis/process_contact.php
+Purpose: Store contact/support form messages.
+Suggested request:
+- name
+- email
+- subject
+- message
+
+2.25 POST /apis/forgot_password.php
+Purpose: Start password reset flow.
+Suggested request:
+- email
+
+2.26 POST /apis/reset_password.php
+Purpose: Complete password reset.
+Suggested request:
+- token
+- new_password
+
+2.27 POST /apis/logout.php
+Purpose: Clear session or revoke token.
+Suggested request:
+- token or user_id
+
+3) FLUTTER IMPLEMENTATION ORDER SUGGESTED
+
+- First implement: login, register, search donors, blood request
+- Next implement: profile, update profile, donation history, camps
+- Then implement: requests list, accept request, inventory, reports
+- Last implement: admin/hospital management APIs
+
+4) Important notes
+
+- If you run Flutter on Android emulator, use 10.0.2.2
+- If you run on physical device, use your PC IP address
+- If you run on web/desktop, use localhost only if XAMPP is on the same machine
+- Keep every API response in JSON format only
+- Try to return this shape for most APIs:
+  {
+    "success": true,
+    "message": "...",
+    "data": []
+  }
+
+End of file.

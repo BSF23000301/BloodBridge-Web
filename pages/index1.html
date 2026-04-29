@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Blood | Blood Donation Management System</title>
+    <style>
+        /* ==============================
+           GLOBAL STYLES & VARIABLES
+           ============================== */
+        :root {
+            --primary-red: #DC2626;
+            --dark-red: #B91C1C;
+            --light-bg: #F9FAFB;
+            --dark-text: #111827;
+            --gray-text: #4B5563;
+            --border-color: #E5E7EB;
+            --white: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            color: var(--dark-text);
+            line-height: 1.6;
+            background-color: var(--white);
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--dark-text);
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray-text);
+            margin-bottom: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .text-red { color: var(--primary-red); }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-red);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary-red);
+            color: var(--primary-red);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-red);
+            color: var(--white);
+        }
+
+        section { padding: 80px 0; }
+        .bg-light { background-color: var(--light-bg); }
+
+        /* ==============================
+           1. ANNOUNCEMENT TICKER
+           ============================== */
+        .ticker-wrap {
+            background-color: #FEF2F2;
+            color: var(--dark-red);
+            padding: 8px 0;
+            overflow: hidden;
+            border-bottom: 1px solid #FECACA;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 20s linear infinite;
+        }
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* ==============================
+           2. HEADER & NAVIGATION
+           ============================== */
+        header {
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a:hover { color: var(--primary-red); }
+        .mobile-menu-btn { display: none; font-size: 1.5rem; cursor: pointer; background: none; border: none; }
+
+        /* ==============================
+           3. HERO SECTION
+           ============================== */
+        .hero {
+            display: flex;
+            align-items: center;
+            min-height: 80vh;
+            background: linear-gradient(135deg, #fff 0%, #FEF2F2 100%);
+        }
+        .hero-content { flex: 1; padding-right: 40px; }
+        .hero-content h1 { font-size: 3.5rem; line-height: 1.2; margin-bottom: 20px; }
+        .hero-image { flex: 1; text-align: center; }
+        .hero-image div {
+            background: #fca5a5;
+            height: 400px;
+            width: 100%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        /* ==============================
+           4. IMPACT STATS
+           ============================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            text-align: center;
+        }
+        .stat-card h3 { font-size: 2.5rem; color: var(--primary-red); margin-bottom: 5px; }
+
+        /* ==============================
+           5. ABOUT (MISSION & VISION)
+           ============================== */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+        .about-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary-red);
+        }
+
+        /* ==============================
+           6. FEATURES
+           ============================== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+        .feature-card {
+            text-align: center;
+            padding: 30px;
+            background: var(--white);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .feature-icon { font-size: 2.5rem; color: var(--primary-red); margin-bottom: 15px; }
+
+        /* ==============================
+           7. HOW IT WORKS
+           ============================== */
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            text-align: center;
+        }
+        .step-circle {
+            width: 60px;
+            height: 60px;
+            background: var(--primary-red);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        /* ==============================
+           8. LIVE BLOOD REQUESTS (TABLE)
+           ============================== */
+        .requests-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .requests-table th, .requests-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .requests-table th { background: var(--primary-red); color: white; }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: white;
+            background: var(--dark-red);
+        }
+
+        /* ==============================
+           9. DONOR REGISTRATION FORM
+           ============================== */
+        .registration-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--white);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        .form-control:focus { outline: none; border-color: var(--primary-red); }
+
+        /* ==============================
+           10. ELIGIBILITY CRITERIA
+           ============================== */
+        .eligibility-list {
+            list-style: none;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .eligibility-list li {
+            padding: 15px;
+            background: var(--white);
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary-red);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* ==============================
+           11. WHY DONATE BLOOD
+           ============================== */
+        .why-donate-content {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        .why-donate-text { flex: 1; }
+        .why-donate-text p { margin-bottom: 15px; }
+
+        /* ==============================
+           12. TESTIMONIALS
+           ============================== */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        .testimonial-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 10px;
+            font-style: italic;
+            border: 1px solid var(--border-color);
+        }
+        .author { margin-top: 20px; font-weight: bold; font-style: normal; color: var(--primary-red); }
+
+        /* ==============================
+           13. PARTNERS
+           ============================== */
+        .partners-flex {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .partner-logo {
+            width: 150px;
+            height: 80px;
+            background: #E5E7EB;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: var(--gray-text);
+        }
+
+        /* ==============================
+           14. FAQ SECTION
+           ============================== */
+        .faq-item {
+            max-width: 800px;
+            margin: 0 auto 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+        }
+        .faq-question {
+            padding: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            background: var(--white);
+            display: flex;
+            justify-content: space-between;
+        }
+        .faq-answer {
+            padding: 0 20px 20px;
+            display: none;
+            background: var(--white);
+            color: var(--gray-text);
+        }
+
+        /* ==============================
+           15. CALL TO ACTION (CTA)
+           ============================== */
+        .cta-section {
+            text-align: center;
+            background: var(--primary-red);
+            color: white;
+        }
+        .cta-section .section-title, .cta-section .section-subtitle { color: white; }
+        .cta-section .btn-outline { border-color: white; color: white; }
+        .cta-section .btn-outline:hover { background: white; color: var(--primary-red); }
+
+        /* ==============================
+           16. FOOTER
+           ============================== */
+        footer {
+            background: var(--dark-text);
+            color: white;
+            padding: 60px 0 20px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .footer-links li { margin-bottom: 10px; }
+        .footer-links a:hover { color: var(--primary-red); }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--gray-text);
+            font-size: 0.9rem;
+            color: #9CA3AF;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero { flex-direction: column; text-align: center; padding-top: 40px; }
+            .hero-content { padding-right: 0; margin-bottom: 40px; }
+            .about-grid, .why-donate-content { flex-direction: column; grid-template-columns: 1fr; }
+            .steps-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span>🩸 Blood donation is always FREE — never pay anyone for it. ✦ One donation can save up to 3 lives. ✦ Beware of fraud: Report demands for money immediately. ✦</span>
+        </div>
+    </div>
+
+    <header>
+        <div class="container navbar">
+            <a href="#" class="logo">E-Blood</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#requests">Live Requests</a></li>
+                    <li><a href="#register">Register</a></li>
+                </ul>
+            </nav>
+            <button class="mobile-menu-btn">☰</button>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content" style="display: flex; flex-wrap: wrap; align-items: center;">
+                <div style="flex: 1; min-width: 300px;">
+                    <h1>Save Lives with a <span class="text-red">Single Tap</span></h1>
+                    <p class="section-subtitle" style="margin-left: 0;">Connecting donors and patients instantly through location-based technology. Making blood donation faster and safer across Pakistan.</p>
+                    <div style="display: flex; gap: 15px;">
+                        <a href="#register" class="btn btn-primary">Become a Donor</a>
+                        <a href="#how-it-works" class="btn btn-outline">Learn More</a>
+                    </div>
+                </div>
+                <div class="hero-image" style="flex: 1; min-width: 300px; margin-top: 20px;">
+                    <div>[App Interface / Dashboard Image Placeholder]</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-light">
+        <div class="container stats-grid">
+            <div class="stat-card">
+                <h3 class="counter" data-target="2500">0</h3>
+                <p>Registered Donors</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="430">0</h3>
+                <p>Lives Saved</p>
+            </div>
+            <div class="stat-card">
+                <h3 class="counter" data-target="15">0</h3>
+                <p>Partner Hospitals</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container">
+            <h2 class="section-title">Our <span class="text-red">Mission & Vision</span></h2>
+            <p class="section-subtitle">Building a digital network powered by community and compassion.</p>
+            <div class="about-grid">
+                <div class="about-card">
+                    <h3>Our Mission</h3>
+                    <p>To build a robust digital blood donation management system that saves lives by instantly connecting donors and recipients. We leverage technology to remove delays during emergencies.</p>
+                </div>
+                <div class="about-card">
+                    <h3>Our Vision</h3>
+                    <p>A society where no life is lost due to a lack of blood. We envision a seamless portal where every patient finds a matching donor within minutes, bridging the gap between need and supply.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-light">
+        <div class="container why-donate-content">
+            <div class="why-donate-text">
+                <h2 class="section-title" style="text-align: left;">Why <span class="text-red">Donate?</span></h2>
+                <p>Every two seconds, someone needs blood. Blood cannot be manufactured; it can only come from generous donors.</p>
+                <p>By donating just one pint of blood, you can save up to three lives. It also has health benefits for the donor, including reducing the risk of heart disease and stimulating new blood cell production.</p>
+            </div>
+            <div class="hero-image" style="flex: 1;">
+                <div>[Educational Illustration Placeholder]</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features">
+        <div class="container">
+            <h2 class="section-title">System <span class="text-red">Features</span></h2>
+            <p class="section-subtitle">Everything you need to manage requests and save lives efficiently.</p>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📍</div>
+                    <h3>Location Matching</h3>
+                    <p>Find nearby donors quickly using our integrated radius search.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔔</div>
+                    <h3>Real-time Alerts</h3>
+                    <p>Instant notifications to matching blood groups during emergencies.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🛡️</div>
+                    <h3>Secure Profiles</h3>
+                    <p>Donor data is encrypted and kept private until a match is confirmed.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏥</div>
+                    <h3>Hospital Portal</h3>
+                    <p>Dedicated access for medical staff to broadcast urgent requirements.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="how-it-works" class="bg-light">
+        <div class="container">
+            <h2 class="section-title">How It <span class="text-red">Works</span></h2>
+            <p class="section-subtitle">Three simple steps to become a lifesaver.</p>
+            <div class="steps-grid">
+                <div>
+                    <div class="step-circle">1</div>
+                    <h3>Register Profile</h3>
+                    <p>Sign up with your blood type, location, and contact information.</p>
+                </div>
+                <div>
+                    <div class="step-circle">2</div>
+                    <h3>Receive Alerts</h3>
+                    <p>Get notified when someone in your area urgently needs your blood type.</p>
+                </div>
+                <div>
+                    <div class="step-circle">3</div>
+                    <h3>Donate & Save</h3>
+                    <p>Connect with the patient's family or hospital and donate blood.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="requests">
+        <div class="container">
+            <h2 class="section-title">Urgent <span class="text-red">Requests</span></h2>
+            <p class="section-subtitle">Active requests from hospitals and patients. Help if you match!</p>
+            <div style="overflow-x: auto;">
+                <table class="requests-table">
+                    <thead>
+                        <tr>
+                            <th>Patient Name</th>
+                            <th>Blood Group</th>
+                            <th>Hospital / Location</th>
+                            <th>Urgency</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Ali Khan</td>
+                            <td><span class="badge">O-</span></td>
+                            <td>Jinnah Hospital, Lahore</td>
+                            <td>Critical</td>
+                            <td><button class="btn btn-primary" style="padding: 5px 15px; font-size: 0.9rem;">Contact</button></td>
+                        </tr>
+                        <tr>
+                            <td>Sara Ahmed</td>
+                            <td><span class="badge">A+</span></td>
+                            <td>Shifa International, Islamabad</td>
+                            <td>High</td>
+                            <td><button class="btn btn-primary" style="padding: 5px 15px; font-size: 0.9rem;">Contact</button></td>
+                        </tr>
+                        <tr>
+                            <td>Usman Tariq</td>
+                            <td><span class="badge">B-</span></td>
+                            <td>Aga Khan Hospital, Karachi</td>
+                            <td>Medium</td>
+                            <td><button class="btn btn-primary" style="padding: 5px 15px; font-size: 0.9rem;">Contact</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-light">
+        <div class="container">
+            <h2 class="section-title">Are You <span class="text-red">Eligible?</span></h2>
+            <p class="section-subtitle">Check these basic requirements before registering as a donor.</p>
+            <ul class="eligibility-list">
+                <li>✔️ You must be between 18 and 65 years old.</li>
+                <li>✔️ Your weight should be at least 50 kg.</li>
+                <li>✔️ You must be in good general health and feeling well.</li>
+                <li>✔️ You have not donated blood in the last 90 days (120 days for females).</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="register">
+        <div class="container">
+            <h2 class="section-title">Register as <span class="text-red">Donor</span></h2>
+            <p class="section-subtitle">Join our database. Your data is secure and will only be used for donation requests.</p>
+            <form class="registration-form" id="registerForm">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" class="form-control" required placeholder="Enter your full name">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select class="form-control" required>
+                            <option value="">Select Group</option>
+                            <option>A+</option><option>A-</option>
+                            <option>B+</option><option>B-</option>
+                            <option>O+</option><option>O-</option>
+                            <option>AB+</option><option>AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" class="form-control" required placeholder="e.g. Lahore">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" class="form-control" required placeholder="03XX-XXXXXXX">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Complete Registration</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="bg-light">
+        <div class="container">
+            <h2 class="section-title">Real Stories, <span class="text-red">Real Lives</span></h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <p>"My uncle needed O-negative blood urgently for his operation. We used E-Blood and within minutes, we connected with a matching donor."</p>
+                    <div class="author">- Ahmed, Islamabad</div>
+                </div>
+                <div class="testimonial-card">
+                    <p>"I needed urgent blood for my mother's surgery. I registered on the portal and found a donor who came directly to the hospital."</p>
+                    <div class="author">- Saima, Lahore</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h2 class="section-title">Supporting <span class="text-red">Partners</span></h2>
+            <p class="section-subtitle">Organizations that share our vision of saving lives.</p>
+            <div class="partners-flex">
+                <div class="partner-logo">Partner 1</div>
+                <div class="partner-logo">Partner 2</div>
+                <div class="partner-logo">Partner 3</div>
+                <div class="partner-logo">Partner 4</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-light">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked <span class="text-red">Questions</span></h2>
+            <br>
+            <div class="faq-item">
+                <div class="faq-question">Does donating blood hurt? <span>+</span></div>
+                <div class="faq-answer">You will feel a slight pinch when the needle is inserted, but the actual donation process is painless.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">How long does the donation process take? <span>+</span></div>
+                <div class="faq-answer">The actual blood draw takes about 8-10 minutes. The entire process, including registration and resting afterwards, takes about 45 minutes to an hour.</div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question">Is it safe to use this portal? <span>+</span></div>
+                <div class="faq-answer">Yes, we strictly verify requests and keep donor contact information hidden until you choose to accept a request.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="section-title">Ready to Make a Difference?</h2>
+            <p class="section-subtitle">Your single donation can be the miracle someone is praying for today.</p>
+            <div style="display: flex; justify-content: center; gap: 15px;">
+                <a href="#register" class="btn btn-outline" style="background: white; color: var(--primary-red);">Register Now</a>
+                <a href="#requests" class="btn btn-outline">View Requests</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h3 style="color: var(--primary-red); margin-bottom: 15px;">E-Blood</h3>
+                    <p style="color: #9CA3AF;">Connecting donors and patients instantly through smart technology.</p>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px;">Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#register">Register</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-bottom: 15px;">Contact</h4>
+                    <ul style="color: #9CA3AF;">
+                        <li>info@eblood.test</li>
+                        <li>+92-XXX-XXXXXXX</li>
+                        <li>Pakistan</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 E-Blood System. Built for Final Year Project. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Form Submission Alert
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Registration Successful! Thank you for joining the E-Blood community.');
+            this.reset();
+        });
+
+        // FAQ Accordion
+        const faqQuestions = document.querySelectorAll('.faq-question');
+        faqQuestions.forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                const sign = question.querySelector('span');
+                if (answer.style.display === 'block') {
+                    answer.style.display = 'none';
+                    sign.textContent = '+';
+                } else {
+                    answer.style.display = 'block';
+                    sign.textContent = '-';
+                }
+            });
+        });
+
+        // Animated Number Counters (Triggers on load for simplicity)
+        const counters = document.querySelectorAll('.counter');
+        const speed = 50; 
+
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const inc = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 40);
+                } else {
+                    counter.innerText = target + "+";
+                }
+            };
+            updateCount();
+        });
+    </script>
+</body>
+</html>
